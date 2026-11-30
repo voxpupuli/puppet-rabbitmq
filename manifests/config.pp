@@ -11,6 +11,7 @@ class rabbitmq::config {
   $cluster_nodes                                      = $rabbitmq::cluster_nodes
   $config                                             = $rabbitmq::config_template
   $advanced_config                                    = $rabbitmq::advanced_config_template
+  $rabbitmqadmin_config                               = $rabbitmq::rabbitmqadmin_config_template
   $config_cluster                                     = $rabbitmq::config_cluster
   $config_cowboy_opts                                 = $rabbitmq::config_cowboy_opts
   $config_path                                        = $rabbitmq::config_path
@@ -241,11 +242,16 @@ class rabbitmq::config {
     file { 'rabbitmqadmin.conf':
       ensure  => file,
       path    => '/etc/rabbitmq/rabbitmqadmin.conf',
-      content => epp('rabbitmq/rabbitmqadmin.conf.epp'),
+      content => epp($rabbitmqadmin_config),
       owner   => $rabbitmq_user,
       group   => $rabbitmq_group,
       mode    => '0640',
       require => File['/etc/rabbitmq'],
+    }
+
+    file { '/root/.rabbitmqadmin.conf':
+      ensure => link,
+      target => '/etc/rabbitmq/rabbitmqadmin.conf',
     }
   }
 

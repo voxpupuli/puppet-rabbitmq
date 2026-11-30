@@ -200,6 +200,92 @@ describe 'rabbitmq' do
         context 'with service_manage set to true' do
           let(:params) { { rabbitmq_version: rabbitmq_version, admin_enable: true, management_ip_address: '1.1.1.1', service_manage: true } }
 
+          context 'with RabbitMQ >= 4.0 install rabbitmqadmin-ng' do
+            let(:params) { super().merge(rabbitmq_version: '4.3') }
+
+            release = 'https://github.com/rabbitmq/rabbitmqadmin-ng/releases/download'
+            arch = os_facts['os']['architecture']
+            deb_arch = (arch == 'aarch64') ? 'arm64' : arch
+
+            it { is_expected.to compile.with_all_deps }
+            it { is_expected.to contain_class('rabbitmq::install::rabbitmqadmin_ng') }
+            it { is_expected.not_to contain_class('rabbitmq::install::rabbitmqadmin') }
+            it { is_expected.not_to contain_file('/usr/local/bin/rabbitmqadmin') }
+
+            case os_facts['os']['family']
+            when 'Debian'
+              deb = "/var/lib/rabbitmq/rabbitmqadmin_2.35.0_#{deb_arch}.deb"
+
+              it 'downloads the deb of the default version and installs that version' do
+                is_expected.to contain_archive__download(deb).with(
+                  url: "#{release}/v2.35.0/rabbitmqadmin_2.35.0_#{deb_arch}.deb",
+                  digest_type: 'sha512',
+                  digest_url: "#{release}/v2.35.0/rabbitmqadmin_2.35.0_#{deb_arch}.deb.sha512",
+                )
+                is_expected.to contain_package('rabbitmqadmin').with(
+                  ensure: '2.35.0',
+                  source: deb,
+                ).that_requires("Archive::Download[#{deb}]")
+              end
+
+              context 'on aarch64' do
+                let(:facts) { os_facts.merge('os' => os_facts['os'].merge('architecture' => 'aarch64')) }
+
+                it 'uses the arm64 asset name' do
+                  is_expected.to contain_archive__download('/var/lib/rabbitmq/rabbitmqadmin_2.35.0_arm64.deb')
+                    .with_url("#{release}/v2.35.0/rabbitmqadmin_2.35.0_arm64.deb")
+                  is_expected.to contain_package('rabbitmqadmin').with_source('/var/lib/rabbitmq/rabbitmqadmin_2.35.0_arm64.deb')
+                end
+              end
+            when 'RedHat'
+              it 'installs the rpm of the default version from the release URL' do
+                is_expected.to contain_package('rabbitmqadmin').with(
+                  ensure: '2.35.0',
+                  source: "#{release}/v2.35.0/rabbitmqadmin-2.35.0-1.#{arch}.rpm",
+                )
+              end
+            end
+
+            context 'with rabbitmqadmin_ng_version set', if: %w[Debian RedHat].include?(os_facts['os']['family']) do
+              let(:params) { super().merge(rabbitmqadmin_ng_version: '2.34.0') }
+
+              if os_facts['os']['family'] == 'Debian'
+                old_deb = "/var/lib/rabbitmq/rabbitmqadmin_2.34.0_#{deb_arch}.deb"
+
+                it 'downloads the deb and its checksum for that version and installs it' do
+                  is_expected.to contain_archive__download(old_deb).with(
+                    url: "#{release}/v2.34.0/rabbitmqadmin_2.34.0_#{deb_arch}.deb",
+                    digest_url: "#{release}/v2.34.0/rabbitmqadmin_2.34.0_#{deb_arch}.deb.sha512",
+                  )
+                  is_expected.to contain_package('rabbitmqadmin').with(
+                    ensure: '2.34.0',
+                    source: old_deb,
+                  )
+                end
+              else
+                it 'installs the rpm of that version from its release URL' do
+                  is_expected.to contain_package('rabbitmqadmin').with(
+                    ensure: '2.34.0',
+                    source: "#{release}/v2.34.0/rabbitmqadmin-2.34.0-1.#{arch}.rpm",
+                  )
+                end
+              end
+            end
+
+            context 'with service_manage set to false' do
+              let(:params) { super().merge(service_manage: false) }
+
+              it { is_expected.not_to contain_class('rabbitmq::install::rabbitmqadmin_ng') }
+            end
+
+            context 'with admin_enable set to false' do
+              let(:params) { super().merge(admin_enable: false) }
+
+              it { is_expected.not_to contain_class('rabbitmq::install::rabbitmqadmin_ng') }
+              it { is_expected.not_to contain_package('rabbitmqadmin') }
+            end
+          end
+
           context 'with rabbitmqadmin_package set to blub' do
             let(:params) { { rabbitmq_version: rabbitmq_version, rabbitmqadmin_package: 'blub' } }
 
@@ -1105,13 +1191,13 @@ describe 'rabbitmq' do
 
         it 'sets ssl options in the rabbitmqadmin.conf' do
           is_expected.to contain_file('rabbitmqadmin.conf').with_content(
-            %r{^ssl_ca_cert_file\s=\s/path/to/cacert},
+            %r{^ca_certificate_bundle_path\s=\s'/path/to/cacert'},
           )
           is_expected.to contain_file('rabbitmqadmin.conf').with_content(
-            %r{^ssl_cert_file\s=\s/path/to/cert},
+            %r{^client_certificate_file_path\s=\s'/path/to/cert'},
           )
           is_expected.to contain_file('rabbitmqadmin.conf').with_content(
-            %r{^ssl_key_file\s=\s/path/to/key},
+            %r{^client_private_key_file_path\s=\s'/path/to/key'},
           )
           is_expected.to contain_file('rabbitmqadmin.conf').with_content(
             %r{^hostname\s=\s},
@@ -1567,13 +1653,13 @@ describe 'rabbitmq' do
 
         it 'sets ssl options in the rabbitmqadmin.conf' do
           is_expected.to contain_file('rabbitmqadmin.conf').with_content(
-            %r{ssl_ca_cert_file\s=\s/path/to/management_cacert},
+            %r{ssl_ca_cert_file\s=\s'/path/to/management_cacert'},
           )
           is_expected.to contain_file('rabbitmqadmin.conf').with_content(
-            %r{ssl_cert_file\s=\s/path/to/management_cert},
+            %r{ssl_cert_file\s=\s'/path/to/management_cert'},
           )
           is_expected.to contain_file('rabbitmqadmin.conf').with_content(
-            %r{ssl_key_file\s=\s/path/to/management_key},
+            %r{ssl_key_file\s=\s'/path/to/management_key'},
           )
         end
       end
