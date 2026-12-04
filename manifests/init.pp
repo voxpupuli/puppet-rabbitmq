@@ -149,6 +149,8 @@
 #   The file to use as the rabbitmq.conf template.
 # @param advanced_config
 #   The file to use as the advanced.config template.
+# @param rabbitmqadmin_config
+#   The file to use as the rabbitmqadmin.conf template.
 # @param config_additional_variables
 #   Additional config variables in advanced.config
 # @param config_cluster
@@ -397,6 +399,8 @@
 #   OS dependent The home directory of the rabbitmq deamon.
 # @param rabbitmqadmin_package
 #   OS dependent If undef: install rabbitmqadmin via archive, otherwise via package
+# @param rabbitmqadmin_ng_version
+#   For RabbitMQ >= 4.0, version of rabbitmqadmin-ng to install
 # @param archive_options
 #   Extra options to Archive resource to download rabbitmqadmin file
 # @param loopback_users
@@ -412,6 +416,7 @@ class rabbitmq (
   Array $cluster_nodes                                                                             = [],
   Optional[String] $config                                                                         = undef,
   Optional[String] $advanced_config                                                                = undef,
+  Optional[String] $rabbitmqadmin_config                                                           = undef,
   Hash $config_cowboy_opts                                                                         = {},
   Boolean $config_cluster                                                                          = false,
   Stdlib::Absolutepath $config_path                                                                = '/etc/rabbitmq/rabbitmq.conf',
@@ -522,10 +527,12 @@ class rabbitmq (
   Stdlib::Absolutepath $inetrc_config_path                                                         = '/etc/rabbitmq/inetrc',
   Boolean $ssl_erl_dist                                                                            = false,
   Optional[String] $rabbitmqadmin_package                                                          = undef,
+  String $rabbitmqadmin_ng_version                                                                 = '2.35.0',
   Array $archive_options                                                                           = [],
   Array $loopback_users                                                                            = ['guest'],
   Boolean $service_restart                                                                         = true,
 ) {
+# ----------------------------- CONFIG TEMPLATES ----------------------------- #
   # Use different templates for RabbitMQ 4.x
   # Use construct to avoid reassigning a variable
   # Do not remove >= 0, otherwise comparison results always true
@@ -548,6 +555,17 @@ class rabbitmq (
   } else {
     $advanced_config_template = $advanced_config
   }
+
+  if $rabbitmqadmin_config == undef {
+    $rabbitmqadmin_config_template = if versioncmp($rabbitmq_version, '4.0') >= 0 {
+      'rabbitmq/rabbitmqadmin-ng.conf.epp'
+    } else {
+      'rabbitmq/rabbitmqadmin.conf.epp'
+    }
+  } else {
+    $rabbitmqadmin_config_template = $rabbitmqadmin_config
+  }
+# ---------------------------------------------------------------------------- #
 
   if $ssl_only and ! $ssl {
     fail('$ssl_only => true requires that $ssl => true')
@@ -667,8 +685,8 @@ class rabbitmq (
     }
   }
 
-  # rabbitmqadmin and clustering only for <= 3.13
-  unless versioncmp($rabbitmq_version, '4.0') >= 0 {
+  # legacy rabbitmqadmin and clustering only for <= 3.13
+  if versioncmp($rabbitmq_version, '4.0') < 0 {
     if $admin_enable and $service_manage {
       include 'rabbitmq::install::rabbitmqadmin'
 
@@ -687,6 +705,12 @@ class rabbitmq (
           'local_node'     => $cluster['local_node'],
         }
       })
+    }
+  } else {
+    if $admin_enable and $service_manage {
+      include 'rabbitmq::install::rabbitmqadmin_ng'
+      Class['rabbitmq::install'] ~> Class['rabbitmq::install::rabbitmqadmin_ng']
+      Class['rabbitmq::service'] -> Class['rabbitmq::install::rabbitmqadmin_ng']
     }
   }
 

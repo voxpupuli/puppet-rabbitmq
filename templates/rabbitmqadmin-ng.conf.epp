@@ -1,0 +1,18 @@
+# THIS FILE IS MANAGED BY PUPPET
+# DO NOT EDIT MANUALLY!
+[default]
+<% if $rabbitmq::config::ssl and $rabbitmq::config::management_ssl {-%>
+tls = true
+ca_certificate_bundle_path = '<%= $rabbitmq::config::ssl_management_cacert %>'
+client_certificate_file_path = '<%= $rabbitmq::config::ssl_management_cert %>'
+client_private_key_file_path = '<%= $rabbitmq::config::ssl_management_key %>'
+port = <%= $rabbitmq::config::ssl_management_port %>
+<% unless $rabbitmq::config::management_hostname {-%>
+hostname = '<%= $facts['networking']['fqdn'] %>'
+<% } -%>
+<% } else {-%>
+port = <%= $rabbitmq::config::management_port %>
+<% } -%>
+<% if $rabbitmq::config::management_hostname { %>
+hostname = '<%= $rabbitmq::config::management_hostname %>'
+<% } -%>
