@@ -1,0 +1,8 @@
+---
+# From https://www.rabbitmq.com/docs/install-debian#apt-repositories
+# The Ubuntu 26.04 "resolute" family of distributions uses the Ubuntu 24.04 "noble" repository; there is no dedicated resolute repository at the moment.
+rabbitmq::repo::apt::location:
+  - https://deb1.rabbitmq.com/rabbitmq-erlang/ubuntu/noble
+  - https://deb2.rabbitmq.com/rabbitmq-erlang/ubuntu/noble
+  - https://deb1.rabbitmq.com/rabbitmq-server/ubuntu/noble
+  - https://deb2.rabbitmq.com/rabbitmq-server/ubuntu/noble
