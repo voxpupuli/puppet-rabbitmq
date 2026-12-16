@@ -312,7 +312,7 @@
 # @param ssl_cert
 #   Cert to use for SSL.
 # @param ssl_cert_password
-#   Password used when generating CSR.
+#   Password for the TLS private key (`ssl_options.password`). Use `Sensitive[String]` to redact the file content in Puppet reports.
 # @param ssl_client_renegotiation
 #   Allow ssl client renegotiation
 # @param ssl_depth
@@ -471,7 +471,7 @@ class rabbitmq (
   Optional[Stdlib::Absolutepath] $ssl_cert                                                         = undef,
   Optional[Stdlib::Absolutepath] $ssl_key                                                          = undef,
   Optional[Integer] $ssl_depth                                                                     = undef,
-  Optional[String] $ssl_cert_password                                                              = undef,
+  Optional[Variant[String, Sensitive[String]]] $ssl_cert_password                                  = undef,
   Integer[1, 65535] $ssl_port                                                                      = 5671,
   Optional[String] $ssl_interface                                                                  = undef,
   Integer[1, 65535] $ssl_management_port                                                           = 15671,

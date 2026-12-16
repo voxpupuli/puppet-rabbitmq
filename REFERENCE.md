@@ -1027,9 +1027,9 @@ Default value: `undef`
 
 ##### <a name="-rabbitmq--ssl_cert_password"></a>`ssl_cert_password`
 
-Data type: `Optional[String]`
+Data type: `Optional[Variant[String, Sensitive[String]]]`
 
-Password used when generating CSR.
+Password for the TLS private key (`ssl_options.password`). Use `Sensitive[String]` to redact the file content in Puppet reports.
 
 Default value: `undef`
 
