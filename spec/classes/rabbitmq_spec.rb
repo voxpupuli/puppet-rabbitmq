@@ -25,6 +25,16 @@ describe 'rabbitmq' do
                         '/var/lib/rabbitmq'
                       end
 
+      # The Ubuntu 26.04 "resolute" family of distributions uses the Ubuntu 24.04 "noble" repository; there is no dedicated resolute repository at the moment.
+      codename = case os_facts['os']['family']
+                 when 'Debian'
+                   if os_facts['os']['distro']['codename'].downcase == 'resolute'
+                     'noble'
+                   else
+                     os_facts['os']['distro']['codename'].downcase
+                   end
+                 end
+
       it { is_expected.to compile.with_all_deps }
       it { is_expected.to contain_class('rabbitmq::install') }
       it { is_expected.to contain_class('rabbitmq::config').that_notifies('Class[rabbitmq::service]') }
@@ -69,8 +79,8 @@ describe 'rabbitmq' do
           it 'adds a repo with default values' do
             is_expected.to contain_apt__source('rabbitmq')
               .with_ensure('present')
-              .with_location(["https://deb1.rabbitmq.com/rabbitmq-erlang/#{os_facts['os']['distro']['id'].downcase}/#{os_facts['os']['distro']['codename'].downcase}", "https://deb2.rabbitmq.com/rabbitmq-erlang/#{os_facts['os']['distro']['id'].downcase}/#{os_facts['os']['distro']['codename'].downcase}", "https://deb1.rabbitmq.com/rabbitmq-server/#{os_facts['os']['distro']['id'].downcase}/#{os_facts['os']['distro']['codename'].downcase}", "https://deb2.rabbitmq.com/rabbitmq-server/#{os_facts['os']['distro']['id'].downcase}/#{os_facts['os']['distro']['codename'].downcase}"])
-              .with_release([os_facts['os']['distro']['codename'].to_s])
+              .with_location(["https://deb1.rabbitmq.com/rabbitmq-erlang/#{os_facts['os']['distro']['id'].downcase}/#{codename}", "https://deb2.rabbitmq.com/rabbitmq-erlang/#{os_facts['os']['distro']['id'].downcase}/#{codename}", "https://deb1.rabbitmq.com/rabbitmq-server/#{os_facts['os']['distro']['id'].downcase}/#{codename}", "https://deb2.rabbitmq.com/rabbitmq-server/#{os_facts['os']['distro']['id'].downcase}/#{codename}"])
+              .with_release([codename.to_s])
               .with_repos(['main'])
           end
         else
@@ -100,7 +110,7 @@ describe 'rabbitmq' do
           it {
             is_expected.to contain_apt__source('rabbitmq')
               .with_ensure('present')
-              .with_release([os_facts['os']['distro']['codename'].to_s])
+              .with_release([codename.to_s])
               .with_repos(['main'])
           }
         end
@@ -113,8 +123,8 @@ describe 'rabbitmq' do
           it {
             is_expected.to contain_apt__source('rabbitmq')
               .with_ensure('present')
-              .with_location(["https://deb1.rabbitmq.com/rabbitmq-erlang/#{os_facts['os']['distro']['id'].downcase}/#{os_facts['os']['distro']['codename'].downcase}", "https://deb2.rabbitmq.com/rabbitmq-erlang/#{os_facts['os']['distro']['id'].downcase}/#{os_facts['os']['distro']['codename'].downcase}", "https://deb1.rabbitmq.com/rabbitmq-server/#{os_facts['os']['distro']['id'].downcase}/#{os_facts['os']['distro']['codename'].downcase}", "https://deb2.rabbitmq.com/rabbitmq-server/#{os_facts['os']['distro']['id'].downcase}/#{os_facts['os']['distro']['codename'].downcase}"])
-              .with_release([os_facts['os']['distro']['codename'].to_s])
+              .with_location(["https://deb1.rabbitmq.com/rabbitmq-erlang/#{os_facts['os']['distro']['id'].downcase}/#{codename}", "https://deb2.rabbitmq.com/rabbitmq-erlang/#{os_facts['os']['distro']['id'].downcase}/#{codename}", "https://deb1.rabbitmq.com/rabbitmq-server/#{os_facts['os']['distro']['id'].downcase}/#{codename}", "https://deb2.rabbitmq.com/rabbitmq-server/#{os_facts['os']['distro']['id'].downcase}/#{codename}"])
+              .with_release([codename.to_s])
               .with_repos(['main'])
           }
 

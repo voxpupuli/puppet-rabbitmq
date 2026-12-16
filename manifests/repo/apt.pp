@@ -22,19 +22,21 @@ class rabbitmq::repo::apt (
   # https://github.com/puppetlabs/puppetlabs-apt/issues/1184
   include apt
 
-  # Uses legacy trusted.gpg, because apt::keyring does not de-armor the key
-  apt::key { 'com.rabbitmq.team.gpg':
-    id     => $key_id,
-    server => $key_server,
+  # The Ubuntu 26.04 "resolute" family of distributions uses the Ubuntu 24.04 "noble" repository; there is no dedicated resolute repository at the moment.
+  $_release = $facts['os']['distro']['codename'] ? {
+    'resolute' => 'noble',
+    default    => $facts['os']['distro']['codename'],
   }
-
-  apt::source { 'rabbitmq':
+  apt::keyring { 'rabbitmq.asc':
+    source => "https://${key_server}/vks/v1/by-fingerprint/${key_id}",
+  }
+  -> apt::source { 'rabbitmq':
     source_format => 'sources',
     location      => $location,
     repos         => $repos,
-    release       => [$facts['os']['distro']['codename']],
+    release       => [$_release],
     types         => ['deb'],
-    keyring       => '/etc/apt/trusted.gpg',
+    keyring       => '/etc/apt/keyrings/rabbitmq.asc',
     comment       => 'Modern Erlang/OTP and RabbitMQ releases',
   }
 
