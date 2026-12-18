@@ -14,27 +14,34 @@
 #   Repositories components to enable.
 #
 class rabbitmq::repo::apt (
-  String[1]        $key_id     = '0A9AF2115F4687BD29803A206B73A36E6026DFCA',
-  String[1]        $key_server = 'keys.openpgp.org',
-  Array[String[1]] $location   = ['localhost'], # OS dependent, it's in Hiera
-  Array[String[1]] $repos      = ['main'],
+  Enum['file', 'download'] $key_source   = 'file',
+  String[1]                $key_id       = '0A9AF2115F4687BD29803A206B73A36E6026DFCA',
+  String[1]                $key_server   = 'keys.openpgp.org',
+  Array[String[1]]         $location     = ['localhost'], # OS dependent, it's in Hiera
+  Array[String[1]]         $repos        = ['main'],
 ) {
   # https://github.com/puppetlabs/puppetlabs-apt/issues/1184
   include apt
 
-  # Uses legacy trusted.gpg, because apt::keyring does not de-armor the key
-  apt::key { 'com.rabbitmq.team.gpg':
-    id     => $key_id,
-    server => $key_server,
+  # The Ubuntu 26.04 "resolute" family of distributions uses the Ubuntu 24.04 "noble" repository; there is no dedicated resolute repository at the moment.
+  $_release = $facts['os']['distro']['codename'] ? {
+    'resolute' => 'noble',
+    default    => $facts['os']['distro']['codename'],
   }
-
-  apt::source { 'rabbitmq':
+  $_key_source = $key_source ? {
+    'file'     => 'puppet:///modules/rabbitmq/apt-key.asc',
+    'download' => "https://${key_server}/vks/v1/by-fingerprint/${key_id}",
+  }
+  apt::keyring { 'rabbitmq.asc':
+    source => $_key_source,
+  }
+  -> apt::source { 'rabbitmq':
     source_format => 'sources',
     location      => $location,
     repos         => $repos,
-    release       => [$facts['os']['distro']['codename']],
+    release       => [$_release],
     types         => ['deb'],
-    keyring       => '/etc/apt/trusted.gpg',
+    keyring       => '/etc/apt/keyrings/rabbitmq.asc',
     comment       => 'Modern Erlang/OTP and RabbitMQ releases',
   }
 
