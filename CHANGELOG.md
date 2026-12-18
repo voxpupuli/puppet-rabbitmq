@@ -4,6 +4,49 @@ All notable changes to this project will be documented in this file.
 Each new release typically also includes the latest modulesync defaults.
 These should not affect the functionality of the module.
 
+## [v16.0.0](https://github.com/voxpupuli/puppet-rabbitmq/tree/v16.0.0) (2026-12-18)
+
+[Full Changelog](https://github.com/voxpupuli/puppet-rabbitmq/compare/v15.0.0...v16.0.0)
+
+**Breaking changes:**
+
+- feat: use current upstream repositories [\#1083](https://github.com/voxpupuli/puppet-rabbitmq/pull/1083) ([d1nuc0m](https://github.com/d1nuc0m))
+- Switch to INI-style config; require rabbitmq 3.7+ [\#1081](https://github.com/voxpupuli/puppet-rabbitmq/pull/1081) ([d1nuc0m](https://github.com/d1nuc0m))
+
+**Implemented enhancements:**
+
+- Fetch signing keys from GitHub or Bintray [\#781](https://github.com/voxpupuli/puppet-rabbitmq/issues/781)
+- Add Ubuntu 26.04 support [\#1108](https://github.com/voxpupuli/puppet-rabbitmq/pull/1108) ([yakatz](https://github.com/yakatz))
+- fix\(deps\): update dependency puppet/systemd to v11 [\#1100](https://github.com/voxpupuli/puppet-rabbitmq/pull/1100) ([pccibot](https://github.com/pccibot))
+- fix\(deps\): update dependency puppet/archive to v9 [\#1099](https://github.com/voxpupuli/puppet-rabbitmq/pull/1099) ([pccibot](https://github.com/pccibot))
+- feat: partial RabbitMQ 4 support [\#1095](https://github.com/voxpupuli/puppet-rabbitmq/pull/1095) ([d1nuc0m](https://github.com/d1nuc0m))
+- refactor: rabbitmq\_version with rabbitmq-diagnostics [\#1093](https://github.com/voxpupuli/puppet-rabbitmq/pull/1093) ([d1nuc0m](https://github.com/d1nuc0m))
+- Update requirements to allow OpenVox 9 [\#1092](https://github.com/voxpupuli/puppet-rabbitmq/pull/1092) ([sebastianrakel](https://github.com/sebastianrakel))
+- use confine for facts [\#1090](https://github.com/voxpupuli/puppet-rabbitmq/pull/1090) ([trefzer](https://github.com/trefzer))
+- test: check CentOS Messaging SIG pkgs [\#1089](https://github.com/voxpupuli/puppet-rabbitmq/pull/1089) ([d1nuc0m](https://github.com/d1nuc0m))
+- chore: support puppet/systemd 10.x [\#1088](https://github.com/voxpupuli/puppet-rabbitmq/pull/1088) ([d1nuc0m](https://github.com/d1nuc0m))
+- feat: add Ubuntu 24.04 support [\#1087](https://github.com/voxpupuli/puppet-rabbitmq/pull/1087) ([d1nuc0m](https://github.com/d1nuc0m))
+- test: check all EL9 distros [\#1086](https://github.com/voxpupuli/puppet-rabbitmq/pull/1086) ([d1nuc0m](https://github.com/d1nuc0m))
+- replace deprecated calls with Facter::Core::Execution [\#1084](https://github.com/voxpupuli/puppet-rabbitmq/pull/1084) ([corporate-gadfly](https://github.com/corporate-gadfly))
+- Add support for FreeBSD 15 [\#1074](https://github.com/voxpupuli/puppet-rabbitmq/pull/1074) ([smortex](https://github.com/smortex))
+
+**Fixed bugs:**
+
+- Add stream-max-segment-size-bytes as variable that's converted to an integer [\#1102](https://github.com/voxpupuli/puppet-rabbitmq/issues/1102)
+- fix: broken test on new RabbitMQ versions [\#1104](https://github.com/voxpupuli/puppet-rabbitmq/pull/1104) ([d1nuc0m](https://github.com/d1nuc0m))
+- Convert `stream-max-segment-size-bytes` to integer [\#1103](https://github.com/voxpupuli/puppet-rabbitmq/pull/1103) ([wyardley](https://github.com/wyardley))
+
+**Closed issues:**
+
+- Add 'mnesia\_table\_loading\_retry\_timeout' and 'mnesia\_table\_loading\_retry\_limit' parameter\(s\) support [\#1038](https://github.com/voxpupuli/puppet-rabbitmq/issues/1038)
+- PackageCloud repos are no longer available \(see RabbitMQ issue\) [\#935](https://github.com/voxpupuli/puppet-rabbitmq/issues/935)
+- Autoload error that sometimes occurs on Puppet Enterprise 2017.2.2 [\#605](https://github.com/voxpupuli/puppet-rabbitmq/issues/605)
+
+**Merged pull requests:**
+
+- Accept Sensitive strings for ssl\_cert\_password [\#1107](https://github.com/voxpupuli/puppet-rabbitmq/pull/1107) ([psumbera](https://github.com/psumbera))
+- Fix deprecation warning on openvox 9 server, reference and rubocop [\#1096](https://github.com/voxpupuli/puppet-rabbitmq/pull/1096) ([trefzer](https://github.com/trefzer))
+
 ## [v15.0.0](https://github.com/voxpupuli/puppet-rabbitmq/tree/v15.0.0) (2025-12-20)
 
 [Full Changelog](https://github.com/voxpupuli/puppet-rabbitmq/compare/v14.4.1...v15.0.0)
@@ -273,10 +316,6 @@ Historically we used the garethr/erlang module as soft dependency on CentOS 7. T
 - bump puppet/systemd to \< 5.0.0 [\#919](https://github.com/voxpupuli/puppet-rabbitmq/pull/919) ([jhoblitt](https://github.com/jhoblitt))
 - Enable usage of custom list of plugins when using static config file [\#917](https://github.com/voxpupuli/puppet-rabbitmq/pull/917) ([enothen](https://github.com/enothen))
 
-**Closed issues:**
-
-- rabbitmq clustering status needs manual intervention if cluster partners aren't reachable at time of creation [\#130](https://github.com/voxpupuli/puppet-rabbitmq/issues/130)
-
 **Merged pull requests:**
 
 - docs: fix minor grammar & typo [\#921](https://github.com/voxpupuli/puppet-rabbitmq/pull/921) ([MindTooth](https://github.com/MindTooth))
@@ -503,7 +542,6 @@ Debian 8 is EOL since some months now. Release 10.2.0 will be the last one with 
 **Merged pull requests:**
 
 - docs: Updates autocluster plugin link [\#809](https://github.com/voxpupuli/puppet-rabbitmq/pull/809) ([wyardley](https://github.com/wyardley))
-- Update link to rabbitmq-autocluster [\#808](https://github.com/voxpupuli/puppet-rabbitmq/pull/808) ([ghost](https://github.com/ghost))
 - Allow `puppetlabs/stdlib` 6.x and `puppet/archive` 4.x [\#803](https://github.com/voxpupuli/puppet-rabbitmq/pull/803) ([alexjfisher](https://github.com/alexjfisher))
 - Remove unused curl\_prefix variable [\#800](https://github.com/voxpupuli/puppet-rabbitmq/pull/800) ([mbaldessari](https://github.com/mbaldessari))
 - Use data-in-modules instead of params.pp [\#797](https://github.com/voxpupuli/puppet-rabbitmq/pull/797) ([dhoppe](https://github.com/dhoppe))
@@ -746,7 +784,7 @@ Debian 8 is EOL since some months now. Release 10.2.0 will be the last one with 
 
 ## [v7.0.0](https://github.com/voxpupuli/puppet-rabbitmq/tree/v7.0.0) (2017-09-14)
 
-[Full Changelog](https://github.com/voxpupuli/puppet-rabbitmq/compare/v5.6.1...v7.0.0)
+[Full Changelog](https://github.com/voxpupuli/puppet-rabbitmq/compare/v6.0.0...v7.0.0)
 
 **Breaking changes:**
 
@@ -775,7 +813,7 @@ Debian 8 is EOL since some months now. Release 10.2.0 will be the last one with 
 
 ## [v5.6.1](https://github.com/voxpupuli/puppet-rabbitmq/tree/v5.6.1) (2017-09-14)
 
-[Full Changelog](https://github.com/voxpupuli/puppet-rabbitmq/compare/v6.0.0...v5.6.1)
+[Full Changelog](https://github.com/voxpupuli/puppet-rabbitmq/compare/5.6.0...v5.6.1)
 
 **Fixed bugs:**
 
