@@ -72,11 +72,16 @@ describe 'rabbitmq' do
         if os_facts['os']['family'] == 'Debian'
           it 'includes rabbitmq::repo::apt' do
             is_expected.to contain_class('rabbitmq::repo::apt')
+              .with_key_source('file')
               .with_key_id('0A9AF2115F4687BD29803A206B73A36E6026DFCA')
               .with_key_server('keys.openpgp.org')
           end
 
           it 'adds a repo with default values' do
+            is_expected.to contain_apt__keyring('rabbitmq.asc')
+              .with_ensure('present')
+              .with_source('puppet:///modules/rabbitmq/apt-key.asc')
+
             is_expected.to contain_apt__source('rabbitmq')
               .with_ensure('present')
               .with_location(["https://deb1.rabbitmq.com/rabbitmq-erlang/#{os_facts['os']['distro']['id'].downcase}/#{codename}", "https://deb2.rabbitmq.com/rabbitmq-erlang/#{os_facts['os']['distro']['id'].downcase}/#{codename}", "https://deb1.rabbitmq.com/rabbitmq-server/#{os_facts['os']['distro']['id'].downcase}/#{codename}", "https://deb2.rabbitmq.com/rabbitmq-server/#{os_facts['os']['distro']['id'].downcase}/#{codename}"])

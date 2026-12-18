@@ -14,10 +14,11 @@
 #   Repositories components to enable.
 #
 class rabbitmq::repo::apt (
-  String[1]        $key_id     = '0A9AF2115F4687BD29803A206B73A36E6026DFCA',
-  String[1]        $key_server = 'keys.openpgp.org',
-  Array[String[1]] $location   = ['localhost'], # OS dependent, it's in Hiera
-  Array[String[1]] $repos      = ['main'],
+  Enum['file', 'download'] $key_source   = 'file',
+  String[1]                $key_id       = '0A9AF2115F4687BD29803A206B73A36E6026DFCA',
+  String[1]                $key_server   = 'keys.openpgp.org',
+  Array[String[1]]         $location     = ['localhost'], # OS dependent, it's in Hiera
+  Array[String[1]]         $repos        = ['main'],
 ) {
   # https://github.com/puppetlabs/puppetlabs-apt/issues/1184
   include apt
@@ -27,8 +28,12 @@ class rabbitmq::repo::apt (
     'resolute' => 'noble',
     default    => $facts['os']['distro']['codename'],
   }
+  $_key_source = $key_source ? {
+    'file'     => 'puppet:///modules/rabbitmq/apt-key.asc',
+    'download' => "https://${key_server}/vks/v1/by-fingerprint/${key_id}",
+  }
   apt::keyring { 'rabbitmq.asc':
-    source => "https://${key_server}/vks/v1/by-fingerprint/${key_id}",
+    source => $_key_source,
   }
   -> apt::source { 'rabbitmq':
     source_format => 'sources',
