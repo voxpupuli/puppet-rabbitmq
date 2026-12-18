@@ -1178,6 +1178,24 @@ describe 'rabbitmq' do
         end
       end
 
+      describe 'ssl_cert_password' do
+        let(:params) { { ssl: true, rabbitmq_version: rabbitmq_version } }
+
+        it { is_expected.to contain_file('rabbitmq.conf').without_content(%r{^ssl_options\.password =}) }
+
+        context 'with a string' do
+          let(:params) { super().merge(ssl_cert_password: 'test-password') }
+
+          it { is_expected.to contain_file('rabbitmq.conf').with_content(%r{^ssl_options\.password = test-password$}) }
+        end
+
+        context 'with a Sensitive string' do
+          let(:params) { super().merge(ssl_cert_password: sensitive('test-password')) }
+
+          it { is_expected.to contain_file('rabbitmq.conf').with_content(sensitive(%r{^ssl_options\.password = test-password$})) }
+        end
+      end
+
       describe 'ssl options with ssl_interfaces' do
         let(:params) do
           { ssl: true,
